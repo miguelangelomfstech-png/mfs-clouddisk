@@ -10,3 +10,5 @@ MFS-CloudDisk-dados/
 # Binários externos baixados na preparação
 vendor/rclone.exe
 vendor/LICENSE-rclone.txt
+vendor/winfsp.msi
+vendor/LICENSE-winfsp.txt

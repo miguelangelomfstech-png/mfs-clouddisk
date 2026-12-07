@@ -12,12 +12,17 @@ Unidade virtual ilimitada no Windows integrada ao Telegram, desenvolvida pela **
 - **Pastas como canais privados:** pastas de primeiro nível criadas na unidade espelham canais privados no Telegram nos dois sentidos.
 - **Criptografia opcional AES-256-GCM:** cifra os arquivos localmente antes do envio.
 
+## Documentação e distribuição
+- Manual do Usuário completo em PDF: [docs/Manual-MFS-CloudDisk.pdf](docs/Manual-MFS-CloudDisk.pdf)
+- Gerar novamente o PDF do manual: `npm run manual`
+
 ## Desenvolvimento e testes
 ```powershell
 npm install
 npm test
+npm run manual
 npm start
 npm run dist
 ```
 
-Observação: antes de compilar ou rodar em desenvolvimento, coloque o binário oficial `rclone.exe` e a licença `LICENSE-rclone.txt` na pasta `vendor/`.
+Observação: antes de compilar ou rodar em desenvolvimento, coloque os binários oficiais `rclone.exe`, `winfsp.msi` e suas licenças (`LICENSE-rclone.txt`, `LICENSE-winfsp.txt`) na pasta `vendor/`. O instalador NSIS gerado por `npm run dist` instala o WinFsp automaticamente caso ainda não exista no computador de destino.
