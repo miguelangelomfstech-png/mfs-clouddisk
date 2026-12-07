@@ -1,0 +1,65 @@
+{
+  "name": "mfs-clouddisk",
+  "version": "1.0.0",
+  "description": "MFS CloudDisk - Unidade virtual ilimitada no Windows usando o Telegram",
+  "main": "main.js",
+  "author": "MFS Tech <miguel.angelo.mfstech@gmail.com>",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/test-index-store.js && node test/test-crypto-layer.js && node test/test-webdav-server.js && node test/test-sync-service.js",
+    "dist": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "com.mfstech.clouddisk",
+    "productName": "MFS CloudDisk",
+    "copyright": "Copyright (c) 2026 MFS Tech",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**",
+      "renderer/**",
+      "assets/**"
+    ],
+    "extraResources": [
+      {
+        "from": "vendor",
+        "to": "vendor",
+        "filter": [
+          "rclone.exe",
+          "LICENSE-rclone.txt"
+        ]
+      }
+    ],
+    "compression": "maximum",
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MFS CloudDisk",
+      "artifactName": "MFS-CloudDisk-Instalador-${version}.${ext}"
+    }
+  },
+  "dependencies": {
+    "big-integer": "^1.6.52",
+    "qrcode": "^1.5.4",
+    "telegram": "^2.26.22"
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12"
+  }
+}

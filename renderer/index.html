@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MFS CloudDisk</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite">
+      <span id="toast-text"></span>
+      <button id="toast-close" type="button" class="btn-icon" aria-label="Fechar aviso">Fechar</button>
+    </div>
+
+    <!-- Etapa 1: Configuração da API do Telegram -->
+    <section id="view-api" class="center-screen hidden" aria-labelledby="api-title">
+      <div class="auth-card">
+        <div class="brand-header">
+          <img src="../assets/icon.png" alt="Logo MFS CloudDisk" class="brand-logo" width="44" height="44">
+          <div>
+            <h1 id="api-title">MFS CloudDisk</h1>
+            <p class="subtitle">Configuração inicial da sua chave oficial do Telegram</p>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <p>Para conectar o aplicativo diretamente à sua conta, o Telegram solicita um <strong>api_id</strong> e um <strong>api_hash</strong> pessoais gerados gratuitamente no portal oficial.</p>
+          <ol class="steps-list">
+            <li>Acesse o portal oficial do Telegram pelo botão abaixo e entre com seu número.</li>
+            <li>Abra <strong>API development tools</strong>, preencha qualquer nome para o app pessoal e crie.</li>
+            <li>Copie o <strong>App api_id</strong> (números) e o <strong>App api_hash</strong> (32 caracteres) e cole aqui.</li>
+          </ol>
+          <button id="btn-open-my-tg" type="button" class="btn btn-secondary">Abrir my.telegram.org/apps</button>
+        </div>
+
+        <form id="form-api" class="stack-form">
+          <div class="field">
+            <label for="input-api-id">App api_id (somente números)</label>
+            <input id="input-api-id" type="text" inputmode="numeric" placeholder="Ex.: 12345678" required>
+          </div>
+          <div class="field">
+            <label for="input-api-hash">App api_hash (32 caracteres)</label>
+            <input id="input-api-hash" type="password" placeholder="Cole o api_hash aqui" required>
+          </div>
+          <p id="api-error" class="inline-error hidden" role="alert"></p>
+          <button id="btn-save-api" type="submit" class="btn btn-primary">Salvar chave e continuar</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Etapa 2: Login no Telegram (QR Code ou Telefone) -->
+    <section id="view-login" class="center-screen hidden" aria-labelledby="login-title">
+      <div class="auth-card">
+        <div class="brand-header">
+          <img src="../assets/icon.png" alt="Logo MFS CloudDisk" class="brand-logo" width="44" height="44">
+          <div>
+            <h1 id="login-title">Conectar ao Telegram</h1>
+            <p class="subtitle">Escolha entrar por QR Code ou número de telefone</p>
+          </div>
+        </div>
+
+        <div class="segmented" role="tablist" aria-label="Método de login">
+          <button id="tab-qr" type="button" role="tab" aria-selected="true" class="seg-btn active">QR Code</button>
+          <button id="tab-phone" type="button" role="tab" aria-selected="false" class="seg-btn">Telefone</button>
+        </div>
+
+        <div id="panel-qr" class="login-panel">
+          <div id="qr-box" class="qr-box">
+            <p id="qr-loading" class="muted">Gerando QR Code de conexão...</p>
+            <img id="qr-image" alt="QR Code para login no Telegram" class="qr-image hidden">
+          </div>
+          <ol class="steps-list">
+            <li>Abra o Telegram no seu celular.</li>
+            <li>Toque em <strong>Configurações</strong>, depois em <strong>Dispositivos</strong> e em <strong>Conectar dispositivo</strong>.</li>
+            <li>Aponte a câmera para o QR Code acima.</li>
+          </ol>
+          <div class="row-actions">
+            <button id="btn-qr-refresh" type="button" class="btn btn-secondary">Atualizar QR Code</button>
+          </div>
+        </div>
+
+        <div id="panel-phone" class="login-panel hidden">
+          <form id="form-phone" class="stack-form">
+            <div class="field">
+              <label for="input-phone">Número com DDI e DDD</label>
+              <input id="input-phone" type="tel" placeholder="+55 11 99999-9999" required>
+            </div>
+            <button id="btn-send-code" type="submit" class="btn btn-primary">Enviar código</button>
+          </form>
+
+          <form id="form-code" class="stack-form hidden">
+            <p id="code-sent-info" class="muted"></p>
+            <div class="field">
+              <label for="input-code">Código recebido no Telegram</label>
+              <input id="input-code" type="text" inputmode="numeric" placeholder="Ex.: 12345" required>
+            </div>
+            <div class="row-actions">
+              <button id="btn-verify-code" type="submit" class="btn btn-primary">Confirmar código</button>
+              <button id="btn-back-phone" type="button" class="btn btn-secondary">Alterar número</button>
+            </div>
+          </form>
+        </div>
+
+        <form id="form-2fa" class="stack-form hidden">
+          <p class="muted">Sua conta possui verificação em duas etapas ativada.</p>
+          <div class="field">
+            <label for="input-2fa">Senha de duas etapas</label>
+            <input id="input-2fa" type="password" placeholder="Digite sua senha do Telegram" required>
+          </div>
+          <button id="btn-verify-2fa" type="submit" class="btn btn-primary">Entrar na conta</button>
+        </form>
+
+        <p id="login-error" class="inline-error hidden" role="alert"></p>
+
+        <div class="card-footer">
+          <button id="btn-change-api" type="button" class="btn-link">Alterar chave api_id / api_hash</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Etapa 3: Painel Principal -->
+    <div id="view-main" class="main-layout hidden">
+      <aside class="nav-rail" aria-label="Navegação principal">
+        <div class="rail-brand">
+          <img src="../assets/icon.png" alt="Logo MFS CloudDisk" width="28" height="28">
+          <span>MFS CloudDisk</span>
+        </div>
+
+        <nav class="rail-nav">
+          <button type="button" class="nav-item active" data-tab="unidade">Unidade</button>
+          <button type="button" class="nav-item" data-tab="sincronizacao">Sincronização</button>
+          <button type="button" class="nav-item" data-tab="opcoes">Opções</button>
+          <button type="button" class="nav-item" data-tab="registro">Registro</button>
+        </nav>
+
+        <div class="rail-footer">
+          <div class="status-pill">
+            <span id="status-dot" class="status-dot"></span>
+            <span id="status-label">Conectado</span>
+          </div>
+          <div id="user-caption" class="user-caption"></div>
+        </div>
+      </aside>
+
+      <main class="content-area">
+        <!-- Aba Unidade -->
+        <section id="tab-unidade" class="tab-panel active" aria-labelledby="heading-unidade">
+          <header class="page-header">
+            <div>
+              <h2 id="heading-unidade">Unidade Virtual</h2>
+              <p class="subtitle">Gerencie a unidade montada no Explorador de Arquivos e acompanhe as transferências.</p>
+            </div>
+            <div class="header-actions">
+              <button id="btn-open-drive" type="button" class="btn btn-primary">Abrir no Explorador</button>
+            </div>
+          </header>
+
+          <div class="surface-card">
+            <div class="drive-controls">
+              <div class="field inline-field">
+                <label for="select-letter">Letra da unidade</label>
+                <select id="select-letter"></select>
+              </div>
+              <div class="drive-buttons">
+                <button id="btn-mount" type="button" class="btn btn-primary">Montar unidade</button>
+                <button id="btn-unmount" type="button" class="btn btn-secondary">Desmontar</button>
+                <button id="btn-sync-quick" type="button" class="btn btn-secondary">Sincronizar agora</button>
+                <button id="btn-backup-now" type="button" class="btn btn-secondary">Salvar backup do índice</button>
+              </div>
+            </div>
+            <p id="winfsp-warning" class="inline-error hidden" role="alert">
+              O driver WinFsp não foi detectado no sistema. Instale o WinFsp para montar a unidade virtual.
+            </p>
+          </div>
+
+          <div class="metrics-strip">
+            <div class="metric-card">
+              <span class="metric-label">Arquivos indexados</span>
+              <strong id="stat-files" class="metric-value">0</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Pastas</span>
+              <strong id="stat-folders" class="metric-value">0</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Volume indexado</span>
+              <strong id="stat-size" class="metric-value">0 B</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Cache de prévias</span>
+              <strong id="stat-cache" class="metric-value">0 B</strong>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <h3 class="section-title">Transferências em andamento</h3>
+            <div id="activity-list" class="activity-list">
+              <p class="empty-state">Nenhuma transferência ativa no momento. Copie ou abra arquivos pela unidade virtual para acompanhar aqui.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Aba Sincronização -->
+        <section id="tab-sincronizacao" class="tab-panel hidden" aria-labelledby="heading-sync">
+          <header class="page-header">
+            <div>
+              <h2 id="heading-sync">Sincronização com o Telegram</h2>
+              <p class="subtitle">Importe mídias e documentos de Mensagens Salvas, grupos e canais organizados por tipo.</p>
+            </div>
+            <div class="header-actions">
+              <button id="btn-load-dialogs" type="button" class="btn btn-secondary">Carregar conversas</button>
+              <button id="btn-run-sync" type="button" class="btn btn-primary">Sincronizar agora</button>
+            </div>
+          </header>
+
+          <div class="surface-card">
+            <div class="schedule-grid">
+              <label class="checkbox-row">
+                <input id="chk-sync-auto" type="checkbox">
+                <span>Sincronização automática em segundo plano</span>
+              </label>
+
+              <div class="field">
+                <label for="select-sync-mode">Frequência</label>
+                <select id="select-sync-mode">
+                  <option value="intervalo">A cada intervalo de minutos</option>
+                  <option value="horario">Todos os dias em horário fixo</option>
+                </select>
+              </div>
+
+              <div id="wrap-sync-interval" class="field">
+                <label for="input-sync-interval">Intervalo (5 a 1440 min)</label>
+                <input id="input-sync-interval" type="number" min="5" max="1440" value="15">
+              </div>
+
+              <div id="wrap-sync-time" class="field hidden">
+                <label for="input-sync-time">Horário diário</label>
+                <input id="input-sync-time" type="time" value="03:00">
+              </div>
+            </div>
+            <div class="row-actions">
+              <button id="btn-save-sync" type="button" class="btn btn-primary">Salvar preferências de sincronização</button>
+              <span id="sync-status-text" class="muted"></span>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="list-toolbar">
+              <h3 class="section-title">Conversas disponíveis</h3>
+              <input id="input-search-dialogs" type="search" placeholder="Filtrar por nome..." class="search-input">
+            </div>
+            <div id="dialogs-container" class="dialogs-list">
+              <p class="empty-state">Clique em "Carregar conversas" para listar Mensagens Salvas, grupos e canais da sua conta.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Aba Opções -->
+        <section id="tab-opcoes" class="tab-panel hidden" aria-labelledby="heading-opcoes">
+          <header class="page-header">
+            <div>
+              <h2 id="heading-opcoes">Opções do Sistema</h2>
+              <p class="subtitle">Configure inicialização, modo de envio, cache local, criptografia AES-256 e conta.</p>
+            </div>
+          </header>
+
+          <div class="surface-card stack-form">
+            <h3 class="section-title">Sistema e Unidade</h3>
+            <label class="checkbox-row">
+              <input id="opt-autostart" type="checkbox">
+              <span>Iniciar o MFS CloudDisk automaticamente com o Windows</span>
+            </label>
+            <label class="checkbox-row">
+              <input id="opt-automount" type="checkbox">
+              <span>Montar a unidade virtual automaticamente ao conectar</span>
+            </label>
+            <label class="checkbox-row">
+              <input id="opt-thumbnails" type="checkbox">
+              <span>Pré-carregar miniaturas de imagens e vídeos em segundo plano</span>
+            </label>
+          </div>
+
+          <div class="surface-card stack-form">
+            <h3 class="section-title">Modo de envio e cache local</h3>
+            <label class="radio-row">
+              <input type="radio" name="upload-mode" value="direto">
+              <span><strong>Envio direto sem encher o disco C:</strong> envia direto ao Telegram sem cache temporário permanente.</span>
+            </label>
+            <label class="radio-row">
+              <input type="radio" name="upload-mode" value="cache">
+              <span><strong>Com cache em disco:</strong> gravação mais rápida no Explorador com fila de envio local.</span>
+            </label>
+
+            <div id="cache-settings-box" class="cache-grid">
+              <div class="field">
+                <label for="opt-cache-gb">Tamanho máximo do cache de disco (GB)</label>
+                <input id="opt-cache-gb" type="number" min="1" max="500" value="10">
+              </div>
+              <div class="field">
+                <label for="opt-preview-mb">Cache de miniaturas e prévias (MB)</label>
+                <input id="opt-preview-mb" type="number" min="0" max="102400" value="1024">
+              </div>
+              <div class="field full-span">
+                <label>Pasta do cache</label>
+                <div class="path-picker">
+                  <input id="opt-cache-dir" type="text" readonly>
+                  <button id="btn-pick-cache" type="button" class="btn btn-secondary">Escolher pasta</button>
+                  <button id="btn-clear-previews" type="button" class="btn btn-secondary">Limpar prévias</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="row-actions">
+              <button id="btn-save-options" type="button" class="btn btn-primary">Salvar opções</button>
+            </div>
+          </div>
+
+          <div class="surface-card stack-form">
+            <h3 class="section-title">Criptografia opcional (AES-256-GCM)</h3>
+            <p id="crypto-status-text" class="muted">Desativada. Arquivos são enviados com os nomes originais.</p>
+            <div class="row-actions">
+              <button id="btn-crypto-enable" type="button" class="btn btn-secondary">Ativar criptografia</button>
+              <button id="btn-crypto-unlock" type="button" class="btn btn-primary hidden">Desbloquear com senha</button>
+              <button id="btn-crypto-disable" type="button" class="btn btn-secondary hidden">Desativar para novos envios</button>
+              <button id="btn-crypto-change" type="button" class="btn btn-secondary hidden">Trocar senha</button>
+            </div>
+          </div>
+
+          <div class="surface-card stack-form">
+            <h3 class="section-title">Conta e dados locais</h3>
+            <div class="row-actions">
+              <button id="btn-open-data" type="button" class="btn btn-secondary">Abrir pasta de dados</button>
+              <button id="btn-logout" type="button" class="btn btn-danger">Sair da conta do Telegram</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Aba Registro -->
+        <section id="tab-registro" class="tab-panel hidden" aria-labelledby="heading-registro">
+          <header class="page-header">
+            <div>
+              <h2 id="heading-registro">Registro de Atividades</h2>
+              <p class="subtitle">Acompanhe eventos de conexão, montagem, sincronização e eventuais avisos.</p>
+            </div>
+            <div class="header-actions">
+              <button id="btn-open-data-log" type="button" class="btn btn-secondary">Abrir pasta de logs</button>
+            </div>
+          </header>
+
+          <div class="surface-card">
+            <pre id="log-output" class="log-viewer">Aguardando eventos do sistema...</pre>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Modal de Criptografia -->
+    <div id="modal-crypto" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-crypto-title">
+      <div class="modal-card">
+        <h3 id="modal-crypto-title">Configurar criptografia</h3>
+        <form id="form-crypto" class="stack-form">
+          <div id="wrap-crypto-current" class="field hidden">
+            <label for="input-crypto-current">Senha atual</label>
+            <input id="input-crypto-current" type="password" placeholder="Digite a senha atual">
+          </div>
+          <div class="field">
+            <label for="input-crypto-pwd">Senha de criptografia (mínimo 4 caracteres)</label>
+            <input id="input-crypto-pwd" type="password" placeholder="Digite a senha" required>
+          </div>
+          <p id="modal-crypto-error" class="inline-error hidden" role="alert"></p>
+          <div class="row-actions">
+            <button type="submit" class="btn btn-primary">Confirmar</button>
+            <button id="btn-crypto-cancel" type="button" class="btn btn-secondary">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

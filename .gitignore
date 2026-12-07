@@ -1,0 +1,12 @@
+# Dependências e builds
+node_modules/
+dist/
+*.log
+
+# Dados locais e segredos do usuário
+dados/
+MFS-CloudDisk-dados/
+
+# Binários externos baixados na preparação
+vendor/rclone.exe
+vendor/LICENSE-rclone.txt
