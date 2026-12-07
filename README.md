@@ -2,6 +2,11 @@
 
 Unidade virtual ilimitada no Windows integrada ao Telegram, desenvolvida pela **MFS Tech**.
 
+## Downloads (v1.0.0)
+- [Baixar Instalador Windows (MFS-CloudDisk-Instalador-1.0.0.exe)](https://github.com/miguelangelomfstech-png/mfs-clouddisk/releases/latest/download/MFS-CloudDisk-Instalador-1.0.0.exe)
+- [Baixar Manual do Usuário em PDF (Manual-MFS-CloudDisk.pdf)](https://github.com/miguelangelomfstech-png/mfs-clouddisk/releases/latest/download/Manual-MFS-CloudDisk.pdf)
+- [Baixar Pacote Completo ZIP (MFS-CloudDisk-v1.0.0-Distribuicao.zip)](https://github.com/miguelangelomfstech-png/mfs-clouddisk/releases/latest/download/MFS-CloudDisk-v1.0.0-Distribuicao.zip)
+
 ## Recursos
 - **Unidade no Explorador de Arquivos (`T:`):** montagem via WebDAV local + `rclone` + **WinFsp**.
 - **Chave oficial da API do Telegram:** tela guiada na primeira abertura para informar `api_id` e `api_hash` de `my.telegram.org`, armazenados de forma cifrada com DPAPI do Windows (`safeStorage`).
